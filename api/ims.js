@@ -1,8 +1,8 @@
 const allowedActions = new Set([
   'login', 'getAppData', 'logout', 'savePart', 'updatePart', 'deletePart',
-  'getWarehouses', 'selectWarehouse', 'addWarehouse',
+  'getWarehouses', 'getAdminWarehouses', 'selectWarehouse', 'addWarehouse',
   'transact', 'saveAudit', 'saveAuditBatch', 'adjustStock', 'getUsers', 'listUsers',
-  'saveUser', 'deleteUser', 'getCsvData', 'getAuditCsvData', 'getAdminRecords',
+  'saveUser', 'updateUserWarehouse', 'deleteUser', 'getCsvData', 'getAuditCsvData', 'getAdminRecords', 'getCompareStock',
   'deleteTransactionRecord', 'deleteAuditRecord', 'setupSheets'
 ]);
 
