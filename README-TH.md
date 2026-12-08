@@ -125,7 +125,7 @@ Admin เพิ่มคลังใหม่จาก **Dashboard → Manage wa
 2. รายงานใช้ผลนับล่าสุดของแต่ละ Part code แล้วคำนวณ `Diff = Actual_Count − System_Stock` ที่บันทึกไว้ ณ เวลาตรวจนับ พร้อมแสดง `Current Stock` ปัจจุบันแยกต่างหากเพื่อให้เห็นการเปลี่ยนแปลงหลัง Audit
 3. ความหมายสถานะ: **เกิน** = นับจริงมากกว่ายอดระบบ; **ขาด** = นับจริงมากกว่าศูนย์แต่น้อยกว่ายอดระบบ; **ไม่พบในการนับ** = มีผลนับล่าสุดเป็น 0 ขณะที่ยอดระบบ ณ เวลานับมากกว่า 0; **ตรงกัน** = ยอดนับเท่ากับยอดระบบ; **ยังไม่ตรวจนับ** = ไม่มีประวัติ Stock-Audit ของ Part นั้น จึงยังสรุปว่าขาดไม่ได้; **ไม่มีใน Inventory** = มีประวัติ Audit แต่ไม่พบ Part code ใน Inventory ปัจจุบัน
 4. ใช้ช่องค้นหาหรือตัวกรองสถานะเพื่อค้นหาบนหน้าจอ; กด **Export Excel (.xlsx)** เพื่อดาวน์โหลดไฟล์ที่มีชีต `สรุป` และ `รายละเอียด` หรือกด **Export CSV (.csv)** เพื่อดาวน์โหลดรายการรายละเอียดทั้งหมดในไฟล์เดียว ทั้งสองแบบรวมทุกรายการ ไม่เปลี่ยนตามตัวกรองบนหน้าจอ ไฟล์ CSV ใส่ UTF-8 BOM เพื่อช่วยให้ Excel อ่านภาษาไทยได้ถูกต้อง ส่วนการดาวน์โหลด Excel ครั้งแรกต้องเชื่อมอินเทอร์เน็ตเพื่อโหลด SheetJS จาก CDN
-5. หากแก้โค้ด Apps Script ให้คัดลอก `apps-script/Code.gs` ไป Apps Script แล้ว Deploy เป็น New version; จากนั้น Push `index.html` และ `api/ims.js` ขึ้น GitHub เพื่อให้ Vercel Deploy รุ่นใหม่ (ไม่ต้องแก้ `setupSheets` หรือโครงสร้างชีต)
+5. หากแก้โค้ด Apps Script ให้คัดลอก `apps-script/Code.gs` ไป Apps Script แล้ว Deploy เป็น New version; จากนั้น Push ไฟล์จาก `vercel-app` ขึ้น GitHub เพื่อให้ Vercel Deploy รุ่นใหม่ หากรุ่นนั้นเปลี่ยน schema เช่นเพิ่มคอลัมน์ Audit_Logs ให้รัน `/setup.html` หนึ่งครั้งเพื่อ migrate header; หากแก้เฉพาะฟังก์ชัน Compare โดยไม่เปลี่ยน schema ไม่ต้องรัน Setup
 
 ## นำเข้า Excel ใน Stock Audit และ Parts Inventory
 
@@ -203,10 +203,10 @@ Admin เพิ่มคลังใหม่จาก **Dashboard → Manage wa
 
 ## นับ Stock Audit ด้วย Serial Number (SN) หรือ IMEI
 
-1. Admin เตรียมรายการในแท็บ `Part_Serials` ของคลังที่จะใช้งาน (คลัง `MAIN` ใช้แท็บ `Part_Serials`; คลังอื่นใช้ชื่อ `WH_<Warehouse_Code>_Part_Serials`) โดยมีหัวคอลัมน์ `Serial_No`, `IMEI`, `Part_No`, `Last_Updated` ห้ามแก้ชื่อ/ลำดับหัวคอลัมน์.
+1. Admin เตรียมรายการในแท็บ `Part_Serials` ของคลังที่จะใช้งาน (คลัง `MAIN` ใช้แท็บ `Part_Serials`; คลังอื่นใช้ชื่อ `WH_<Warehouse_Code>_Part_Serials`) โดยมีหัวคอลัมน์ `Serial_No`, `IMEI`, `Part_No`, `Last_Updated` ห้ามแก้ชื่อ/ลำดับหัวคอลัมน์. ชื่อคลังที่แสดงเป็นภาษาไทยได้ เช่น `MI_แฟชั่น`; ส่วน Warehouse_Code ภายในแท็บต้องใช้ A–Z, 0–9 หรือ underscore เช่น `MI_FASHION`.
 2. ในหน้า **Stock Audit** กด **Template SN/IMEI** เพื่อดาวน์โหลด Excel ที่มี `Serial_No`, `IMEI`, `Part_No`; ใส่หนึ่งแถวต่ออุปกรณ์หนึ่งเครื่อง ใส่ Serial_No, IMEI หรือทั้งคู่ได้ หากใส่ทั้งคู่ต้องเป็นหมายเลขของเครื่องเดียวกันและอยู่แถวเดียวกัน ส่วน Part_No ต้องมีอยู่ใน Inventory ของคลังนั้น.
-3. Admin กด **นำเข้า SN/IMEI** เลือกไฟล์ Excel/CSV แล้วตรวจ Preview ก่อนยืนยัน ระบบเพิ่ม mapping ใหม่หรืออัปเดตแถวเดิมที่พบจาก SN/IMEI โดยไม่ลบรายการที่ไม่อยู่ในไฟล์; หาก identifier ซ้ำ/ชนกัน, SN กับ IMEI ชี้คนละแถว, หรือ Part_No ไม่มีใน Inventory ระบบปฏิเสธชุดนำเข้าทั้งหมด ไม่เขียนบางแถว จำกัด 1,000 แถวต่อครั้ง.
-4. หลัง mapping ถูกเพิ่มแล้ว Staff หรือ Admin ที่มีสิทธิ์เข้าคลังนั้นสแกน SN/IMEI ใน Stock Audit ได้ ระบบจะแสดงสถานะ **จับคู่ถูกต้อง**, Part_No และชื่ออะไหล่ พร้อมเพิ่ม 1 ชิ้นเข้าคิว; ถ้าไม่พบจะแสดง X สีแดงและไม่เพิ่มเข้าคิว การ lookup และนำเข้าถูกจำกัดตามคลังใน session และตรวจสิทธิ์ฝั่ง Apps Script.
+3. เลือกคลังปลายทางให้ตรงก่อน (ตัวอย่างคลัง `MI_แฟชั่น`) เพราะ Template ไม่มีคอลัมน์ Warehouse_Code และระบบนำเข้าลง Part_Serials ของคลังที่เลือกเท่านั้น; Admin กด **นำเข้า SN/IMEI** เลือกไฟล์ Excel/CSV แล้วตรวจ Preview ก่อนยืนยัน ระบบเพิ่ม mapping ใหม่หรืออัปเดตแถวเดิมที่พบจาก SN/IMEI โดยไม่ลบรายการที่ไม่อยู่ในไฟล์; หาก identifier ซ้ำ/ชนกัน, SN กับ IMEI ชี้คนละแถว, หรือ Part_No ไม่มีใน Inventory ระบบปฏิเสธชุดนำเข้าทั้งหมด ไม่เขียนบางแถว จำกัด 1,000 แถวต่อครั้ง.
+4. หลัง mapping ถูกเพิ่มแล้ว Staff หรือ Admin ที่มีสิทธิ์เข้าคลังนั้นสแกน SN/IMEI ใน Stock Audit ได้ ระบบจะแสดงสถานะ **จับคู่ถูกต้อง**, Part_No และชื่ออะไหล่ พร้อมเพิ่ม 1 ชิ้นเข้าคิว; ถ้าไม่พบจะแสดง X สีแดงและไม่เพิ่มเข้าคิว Admin ที่ผูก `ALL` หากสแกนในคลังปัจจุบันแล้วไม่พบ ระบบตรวจคลังอื่นและแจ้งชื่อคลังที่พบโดยไม่เพิ่มเข้าคิวผิดคลัง; Staff และ Admin ที่ผูกคลังเดียวจะไม่เห็นข้อมูลคลังอื่น และค้นได้เฉพาะคลังที่เลือก. การ lookup และนำเข้าถูกจำกัดตามคลังใน session และตรวจสิทธิ์ฝั่ง Apps Script.
 5. ป้องกันนับอุปกรณ์เดียวซ้ำ: หาก SN และ IMEI อยู่แถวเดียวกัน การยิงเลขใดเลขหนึ่งจะจอง identifier ทั้งคู่ในคิว และเมื่อยิงอีกเลขของเครื่องเดียวกันจะไม่เพิ่มจำนวนซ้ำภายในชุด Audit นั้น หากต้องการยกเลิกเครื่องให้ลบ Part ออกจากคิว แล้วสแกนใหม่ได้; การกด +1 หรือแก้จำนวนในคิวยังคงทำได้ตามปกติ การยืนยันสำเร็จ, ล้างคิว หรือเปลี่ยนคลังจะล้างสถานะกันซ้ำ.
 6. การอัปเดตโค้ดครั้งแรก: วาง `Code.gs` รุ่นใหม่/Deploy New version, Push `vercel-app/index.html` และ `vercel-app/api/ims.js` แล้วเปิด `/setup.html` ด้วย Setup Key หนึ่งครั้งเพื่อเพิ่มแท็บ `Part_Serials` ให้ทุกคลังที่ลงทะเบียน; จากนั้น Deploy หน้าเว็บรุ่นใหม่และลบหน้า Setup ตามขั้นตอนปกติ การรัน Setup ซ้ำจะตรวจหัวตารางและหยุดหากพบหัวคอลัมน์ไม่ตรง จึงควรสำรองชีตก่อน.
 
@@ -225,3 +225,55 @@ Admin เพิ่มคลังใหม่จาก **Dashboard → Manage wa
 Apps Script Web App ใช้ Execute as Me และ Anyone จึงมีสิทธิ์ทำงานกับชีตในนามเจ้าของบัญชี แต่ Apps Script API ตรวจ Session และ Role ก่อนคำสั่งข้อมูล ระบบนี้เหมาะกับทีมขนาดเล็ก/ปริมาณงานไม่สูง ควรเปลี่ยนรหัสตัวอย่าง จำกัดผู้ใช้ Admin สำรองชีตเป็นระยะ และอย่าแชร์ `APPS_SCRIPT_URL` พร้อม Setup Key ในพื้นที่สาธารณะ
 
 Apps Script Cache สำหรับ Session อาจหมดอายุก่อนเวลาที่ระบุได้ตามธรรมชาติของ Cache ทำให้ผู้ใช้อาจต้องเข้าสู่ระบบใหม่ หากมีธุรกรรมพร้อมกันจำนวนมาก Google Sheet อาจเกิดการชนกันของการปรับยอด จึงควรทดสอบด้วยข้อมูลจำลองก่อนใช้เป็นระบบคลังหลัก
+
+
+## บังคับเก็บ SN/IMEI ใน Stock Audit
+
+- การตัดสินว่า Part ใดต้องเก็บ Serial อิงจาก mapping ใน `Part_Serials` **ของคลังที่เลือกเท่านั้น** หากต้องเริ่มใช้กับ Part ใหม่ ให้ Admin นำเข้า mapping แรกผ่าน **Stock Audit → นำเข้า SN/IMEI** ก่อน; หน้าจอจะ refresh ข้อมูลหลังนำเข้า
+- เมื่อยิง/พิมพ์ `Part_No` ของ Part ที่ถูกติดตาม ระบบเปิดหน้าต่างให้กรอก `Serial_No` หรือ `IMEI` (อย่างน้อยหนึ่งค่า) ก่อนเพิ่มหนึ่งเครื่องเข้าคิว ผู้ใช้กรอกด้วยคีย์บอร์ดหรือปืนยิงบาร์โค้ดที่ส่งข้อมูลเหมือนคีย์บอร์ดได้
+- ถ้า SN/IMEI มี mapping ในคลังเดียวกัน ระบบตรวจว่าเป็น Part เดียวกัน; ถ้าผูกกับ Part อื่นจะไม่ให้เพิ่ม ถ้าเป็น ID ใหม่ ระบบจะรอจนยืนยัน Audit ทั้งชุด แล้วจึงเพิ่ม/อัปเดต mapping ใน `Part_Serials` ของคลังปัจจุบันเท่านั้น
+- ถ้ายิง SN/IMEI ที่มี mapping อยู่แล้วโดยตรง ระบบจับคู่ Part และเพิ่มหนึ่งเครื่องโดยไม่เปิดหน้าต่างซ้ำ; การยิง SN และ IMEI ของอุปกรณ์เดียวกันซ้ำจะไม่นับซ้ำ
+- คิวแสดงจำนวนเครื่องที่มี SN/IMEI; Part ที่ติดตาม serial แก้จำนวนด้วยการพิมพ์ยอดไม่ได้ ให้ลบแล้วสแกนรายเครื่องใหม่แทน และไม่อนุญาตนำเข้า Excel ที่ให้เฉพาะยอดรวมของ Part ที่ติดตาม serial เพราะไม่มีข้อมูลระบุเครื่อง
+- เมื่อยืนยัน ระบบบันทึกสรุปจำนวนเดิมใน `Stock-Audit` และเพิ่มคอลัมน์ `Serial_Nos` / `IMEIs` ใน `Audit_Logs` ของคลังนั้น โดยเก็บ serial ของแต่ละ Part เป็น JSON array เพื่อให้คงความสัมพันธ์กับ `Audit_ID` เดิมและตรวจย้อนกลับได้ การเปลี่ยนหัวคอลัมน์เป็นแบบ append-only; Setup จะเติมสองคอลัมน์ให้ `Audit_Logs` เก่าทุกคลังโดยไม่ลบแถวเดิม
+- Staff ยังคงทำงานได้เฉพาะคลังที่บัญชีผูกไว้; การตรวจ mapping, เพิ่ม mapping จาก Audit และบันทึก Audit ใช้ `Warehouse_Code` ที่เลือกฝั่ง Apps Script ไม่ยอมรับการส่งรหัสคลังอื่นจากหน้าเว็บ
+
+## ใช้ Tailwind CSS แบบ Production (ไม่โหลด CDN)
+
+หน้าเว็บใช้ไฟล์ที่ build ไว้ `tailwind.generated.css` แทน `https://cdn.tailwindcss.com` และ Vercel เสิร์ฟไฟล์นี้เป็น static asset โดยตรง จึงไม่ต้องสั่ง Vercel ติดตั้ง Tailwind ตอนเปิดหน้าเว็บ
+
+หลังแก้ Tailwind class ใน `index.html` หรือ `audit-serial-overrides.js` ให้ build แล้ว Commit ไฟล์ CSS ที่สร้างใหม่ด้วย:
+
+```text
+cd vercel-app
+npm ci
+npm run build:css
+```
+
+บนเครื่อง Windows ที่โฟลเดอร์โปรเจกต์มีเครื่องหมาย `&` ในชื่อ (เช่นโฟลเดอร์ชุดนี้) ให้ใช้ `build-css.cmd` ใน `vercel-app` แทนคำสั่ง `npm run build:css` เพื่อหลีกเลี่ยงการตีความ path โดย `cmd.exe`:
+
+```text
+cd vercel-app
+npm.cmd ci
+.\build-css.cmd
+```
+
+ตรวจว่า `tailwind.generated.css` มีการเปลี่ยนแปลง แล้ว Commit/Push ไฟล์นี้พร้อม `index.html`; ไม่ต้องตั้ง Build Command เพิ่มใน Vercel หากใช้ CSS artifact ที่ Commit แล้ว คลาสที่ประกอบชื่อแบบ dynamic ต้องเพิ่มชื่อ class เต็มไว้ใน source หรือ safelist ใน `tailwind.config.js` เพื่อไม่ให้ถูกตัดออกระหว่าง build
+
+## วินิจฉัย `/api/ims` 502 / 504 หลัง Deploy
+
+Proxy รุ่นนี้ไม่บันทึก `APPS_SCRIPT_URL` หรือ request body ลง log แต่สร้าง `requestId` แยกต่อคำขอ แสดง ID นี้ใน popup เมื่อเกิด error และเขียน ID, action, stage, upstream status/content type และระยะเวลาใน Vercel Function Logs
+
+1. หลัง Push ให้รอ Production deployment สำเร็จ แล้วเปิดหน้าเว็บใหม่ ลอง Login/เรียกข้อมูลหนึ่งครั้ง และจด `Request ID` ที่แสดงใน popup
+2. เปิด Vercel Project → **Deployments** → deployment ล่าสุด → **Functions / Logs** แล้วค้น Request ID เพื่อดูว่า fail ที่ `upstream-fetch`, `upstream-read` หรือ upstream ส่ง HTTP/HTML กลับมา (log ไม่บันทึก URL เต็มหรือข้อมูลลับ)
+3. ถ้าได้ข้อความ Apps Script ส่ง HTML ให้ตรวจใน Project Settings → Environment Variables ว่า `APPS_SCRIPT_URL` อยู่ใน Environment ที่ใช้จริง (Production/Preview ตาม deployment), ลงท้าย `/exec`, และตรงกับ Web App deployment รุ่นปัจจุบัน; ใน Apps Script ตรวจ Execute as = **Me** และ Who has access = **Anyone** ตามคู่มือตั้งค่า แล้ว Deploy เป็น New version
+4. ถ้า upstream แสดง HTTP error หรือ permission/sign-in ให้เปิด Apps Script → **Executions** ดูเวลาเดียวกันเพื่ออ่านข้อความ exception; การตอบ JSON ที่เป็น session หมดอายุหรือสิทธิ์ไม่พอจะถูกส่งกลับเป็น 401/403/400 ไม่ถูกเรียกรวมเป็น 502
+5. Proxy กำหนด timeout 8 วินาทีเพื่อส่ง diagnostic ก่อน function ถูกตัดโดย runtime ทั่วไป หากได้ 504 ให้ตรวจ Apps Script Executions ว่าคำขอเริ่ม/จบหรือยัง และตรวจ `Audit_Logs` ด้วยเวลา, Part และผู้บันทึกก่อนกดบันทึกซ้ำ เพราะ Apps Script อาจเขียนเสร็จแล้วแต่ response กลับไม่ทัน; ระบบจงใจ **ไม่ retry การเขียนอัตโนมัติ** เพื่อป้องกัน Stock Audit ซ้ำ
+6. การปรับข้อความและ log ช่วยชี้สาเหตุ แต่ยังไม่ยืนยัน root cause ของ Production deployment ที่เกิดก่อน Push รุ่นนี้; ต้องเทียบ Request ID กับ Function Logs และ Apps Script Executions หลัง Deploy จึงจะระบุได้ว่าเป็น URL/access, timeout, runtime error หรือปัญหาอื่น
+
+## ข้อความ asynchronous listener ใน Console
+
+ข้อความ `A listener indicated an asynchronous response by returning true, but the message channel closed before a response was received` เพียงอย่างเดียวไม่ระบุต้นทาง และมักเกิดจาก browser extension/content script ที่ดักข้อความของเบราว์เซอร์ ไม่ใช่หลักฐานว่าเป็นข้อผิดพลาดจาก IMS โดยตรง ให้ทดสอบหน้าเดียวกันใน Incognito ที่ปิด extensions หรือปิด extensions ชั่วคราวทีละตัว หากข้อความหาย แสดงว่าส่วนขยายเป็นต้นทาง; หากยังเกิด ให้เก็บบรรทัด stack trace และไฟล์/source ที่ DevTools ระบุ แล้วค่อยตรวจเทียบโค้ดหน้าเว็บ ห้ามกลบ error ด้วยการปิด console เพราะจะซ่อนสาเหตุจริง
+
+## เช็กลิสต์ UI มือถือและข้อจำกัดการทดสอบ
+
+ปุ่ม Scan, ปุ่มยืนยัน และช่องพิมพ์ใน Stock Audit กำหนดความสูงขั้นต่ำและ responsive classes ไว้แล้ว; หน้าต่างรับ SN/IMEI ใช้ SweetAlert2 และรองรับคีย์บอร์ด/ปืนแบบ keyboard wedge การเปลี่ยนครั้งนี้ตรวจโครงสร้าง responsive จาก CSS และ class ใน source แต่ไม่ได้ทดสอบบนมือถือจริงหรือ Browser Preview ใน Production; ก่อนใช้งานจริงให้เปิดเมนู Stock Audit บนจอมือถือ, ทดสอบ Part ที่มี mapping, ทดลองยกเลิก modal, ป้อน SN ผิดคลัง/ผิด Part และตรวจคิวก่อนยืนยัน
